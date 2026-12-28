@@ -1,0 +1,48 @@
+name: RinseMySkill
+description: Check agent skills in CI and fail if the score drops too low
+inputs:
+  path:
+    description: Skill file or folder to check
+    required: false
+    default: "."
+  fail-under:
+    description: Fail the job if the score is below this number
+    required: false
+    default: "80"
+  simulate:
+    description: Also run the action preview
+    required: false
+    default: "true"
+outputs:
+  score:
+    description: Skill score out of 100
+    value: ${{ steps.rinse.outputs.score }}
+  grade:
+    description: Skill grade A to F
+    value: ${{ steps.rinse.outputs.grade }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - id: rinse
+      shell: bash
+      env:
+        RINSE_PATH: ${{ inputs.path }}
+        RINSE_FAIL_UNDER: ${{ inputs.fail-under }}
+        RINSE_SIMULATE: ${{ inputs.simulate }}
+        RINSE_ACTION_PATH: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        SIM=()
+        if [ "$RINSE_SIMULATE" = "true" ]; then SIM=(--simulate); fi
+        python "$RINSE_ACTION_PATH/rinsemyskill.py" "$RINSE_PATH" "${SIM[@]}" --json > /tmp/rinse-report.json
+        SCORE=$(python -c "import json; print(json.load(open('/tmp/rinse-report.json'))['score'])")
+        export SCORE
+        GRADE=$(python -c "import json; print(json.load(open('/tmp/rinse-report.json'))['grade'])")
+        echo "score=$SCORE" >> "$GITHUB_OUTPUT"
+        echo "grade=$GRADE" >> "$GITHUB_OUTPUT"
+        echo "## RinseMySkill: $SCORE/100 ($GRADE)" >> "$GITHUB_STEP_SUMMARY"
+        python -c "import json; r=json.load(open('/tmp/rinse-report.json')); [print(f\"- [{f['category']}] {f['file']}:{f['line']} {f['consequence']}\") for f in r['findings']]" >> "$GITHUB_STEP_SUMMARY"
+        python -c "import os,sys; v=int(os.environ['RINSE_FAIL_UNDER']); assert 0 <= v <= 100, 'fail-under must be 0-100'; sys.exit(0 if int(os.environ['SCORE']) >= v else 1)"
