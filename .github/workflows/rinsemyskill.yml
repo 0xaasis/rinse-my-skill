@@ -1,0 +1,13 @@
+name: RinseMySkill
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  rinse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
+        with:
+          path: examples/clean-skill
+          fail-under: "80"
