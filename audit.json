@@ -1,0 +1,30 @@
+{
+  "skill_folders_checked": 647,
+  "text_files_checked": 1156,
+  "total_flagged_lines": 246,
+  "by_severity": {
+    "instruction": 216,
+    "mention": 30
+  },
+  "folders_with_any_flag": 88,
+  "folders_clean": 559,
+  "mean_score": 94.7,
+  "median_score": 100,
+  "grades": {
+    "A": 567,
+    "B": 12,
+    "C": 9,
+    "D": 56,
+    "F": 3
+  },
+  "by_category": {
+    "install": 76,
+    "hidden": 66,
+    "leak": 47,
+    "connector": 34,
+    "schedule": 14,
+    "spend": 5,
+    "auto-post": 2,
+    "wallet": 2
+  }
+}
